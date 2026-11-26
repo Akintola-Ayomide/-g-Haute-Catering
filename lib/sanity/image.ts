@@ -1,6 +1,6 @@
 import "server-only";
 
-import imageUrlBuilder from "@sanity/image-url";
+import { createImageUrlBuilder } from "@sanity/image-url";
 import type { ContentImage } from "@/lib/content/types";
 import { sanityClient } from "@/lib/sanity/client";
 
@@ -11,7 +11,7 @@ export type SanityImageValue = {
   crop?: unknown;
 } | null;
 
-const builder = sanityClient ? imageUrlBuilder(sanityClient) : null;
+const builder = sanityClient ? createImageUrlBuilder(sanityClient) : null;
 
 export function toContentImage(
   value: SanityImageValue | undefined,

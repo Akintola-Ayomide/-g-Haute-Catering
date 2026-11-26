@@ -8,6 +8,7 @@ import { PackageCard } from "@/components/site/package-card";
 import { AvailabilityBadge, Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getPackageBySlug, getPackages, getSiteSettings } from "@/lib/content";
+import { EMPTY_DATASET_SLUG, staticParamsFromSlugs } from "@/lib/content/static-params";
 import { formatNaira, formatPackagePrice, guestRange } from "@/lib/format";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { absoluteUrl, cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ export const instant = false;
 
 export async function generateStaticParams() {
   const packages = await getPackages();
-  return packages.map((pkg) => ({ slug: pkg.slug }));
+  return staticParamsFromSlugs(packages.map((pkg) => pkg.slug));
 }
 
 export async function generateMetadata({
@@ -55,6 +56,8 @@ export default async function PackageDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === EMPTY_DATASET_SLUG) notFound();
+
   const [pkg, settings, allPackages] = await Promise.all([
     getPackageBySlug(slug),
     getSiteSettings(),

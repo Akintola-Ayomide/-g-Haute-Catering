@@ -8,6 +8,7 @@ import { MenuCard } from "@/components/site/menu-card";
 import { AvailabilityBadge, Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getMenuItemBySlug, getMenuItems, getSiteSettings } from "@/lib/content";
+import { EMPTY_DATASET_SLUG, staticParamsFromSlugs } from "@/lib/content/static-params";
 import { formatMenuPrice } from "@/lib/format";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { absoluteUrl, cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ export const instant = false;
 
 export async function generateStaticParams() {
   const items = await getMenuItems();
-  return items.map((item) => ({ slug: item.slug }));
+  return staticParamsFromSlugs(items.map((item) => item.slug));
 }
 
 export async function generateMetadata({
@@ -52,6 +53,8 @@ export default async function MenuItemPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === EMPTY_DATASET_SLUG) notFound();
+
   const [item, settings, allItems] = await Promise.all([
     getMenuItemBySlug(slug),
     getSiteSettings(),

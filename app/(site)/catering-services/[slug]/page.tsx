@@ -7,6 +7,7 @@ import { Media } from "@/components/site/media";
 import { PackageCard } from "@/components/site/package-card";
 import { buttonVariants } from "@/components/ui/button";
 import { getPackages, getServiceBySlug, getServices, getSiteSettings } from "@/lib/content";
+import { EMPTY_DATASET_SLUG, staticParamsFromSlugs } from "@/lib/content/static-params";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +15,7 @@ export const instant = false;
 
 export async function generateStaticParams() {
   const services = await getServices();
-  return services.map((service) => ({ slug: service.slug }));
+  return staticParamsFromSlugs(services.map((service) => service.slug));
 }
 
 export async function generateMetadata({
@@ -45,6 +46,8 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === EMPTY_DATASET_SLUG) notFound();
+
   const [service, settings, packages] = await Promise.all([
     getServiceBySlug(slug),
     getSiteSettings(),
